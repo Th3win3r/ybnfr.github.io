@@ -43,15 +43,25 @@
     const id = new URLSearchParams(location.search).get('v') || '';
     let player;
 
-    function disableCaptions() {
-      if (!player || typeof player.unloadModule !== 'function') return;
-      player.unloadModule('captions');
-      player.unloadModule('cc');
+    function enforceBestQualityAndCleanUI() {
+      if (!player) return;
+      if (typeof player.unloadModule === 'function') {
+        player.unloadModule('captions');
+        player.unloadModule('cc');
+      }
+      if (typeof player.setPlaybackQualityRange === 'function') {
+        player.setPlaybackQualityRange('hd1080', 'highres');
+      }
+      if (typeof player.setPlaybackQuality === 'function') {
+        player.setPlaybackQuality('highres');
+      }
     }
 
     function onYouTubeIframeAPIReady() {
       if (!id) return;
       player = new YT.Player('yt', {
+        width: '1920',
+        height: '1080',
         videoId: id,
         playerVars: {
           autoplay: 1,
@@ -62,16 +72,17 @@
           rel: 0,
           iv_load_policy: 3,
           cc_load_policy: 0,
-          disablekb: 1
+          disablekb: 1,
+          vq: 'hd1080'
         },
         events: {
           onReady: (e) => {
             e.target.mute();
+            enforceBestQualityAndCleanUI();
             e.target.playVideo();
-            disableCaptions();
           },
-          onStateChange: disableCaptions,
-          onApiChange: disableCaptions
+          onStateChange: enforceBestQualityAndCleanUI,
+          onApiChange: enforceBestQualityAndCleanUI
         }
       });
     }
